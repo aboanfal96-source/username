@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.12.7/Recharts.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;900&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3250;
+    --accent: #6c63ff;
+    --accent2: #f7c948;
+    --accent3: #3ecf8e;
+    --accent4: #ef5777;
+    --text: #e8eaf6;
+    --muted: #8892b0;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px;
+    direction: rtl;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .header-title h1 {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+
+  .header-title p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 3px;
+  }
+
+  .badge {
+    background: linear-gradient(135deg, var(--accent), #a78bfa);
+    color: white;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 20px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #5b52ee; transform: translateY(-1px); }
+
+  .btn-danger { background: rgba(239,87,119,0.15); color: var(--accent4); border: 1px solid rgba(239,87,119,0.3); }
+  .btn-danger:hover { background: rgba(239,87,119,0.25); }
+
+  .btn-success { background: rgba(62,207,142,0.15); color: var(--accent3); border: 1px solid rgba(62,207,142,0.3); }
+  .btn-success:hover { background: rgba(62,207,142,0.25); }
+
+  .btn-warning { background: rgba(247,201,72,0.15); color: var(--accent2); border: 1px solid rgba(247,201,72,0.3); }
+  .btn-warning:hover { background: rgba(247,201,72,0.25); }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead tr {
+    background: var(--surface2);
+    border-bottom: 2px solid var(--border);
+  }
+
+  th {
+    padding: 12px 14px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: rgba(108,99,255,0.07); }
+
+  td {
+    padding: 10px 8px;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  input[type="text"],
+  input[type="number"] {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    width: 100%;
+    transition: border-color 0.2s;
+    text-align: center;
+    direction: rtl;
+  }
+
+  input[type="text"] { text-align: right; }
+
+  input:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: rgba(108,99,255,0.08);
+  }
+
+  input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  .total-cell {
+    font-size: 16px;
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 8px;
+    display: inline-block;
+    min-width: 50px;
+  }
+
+  .grade-high { color: var(--accent3); background: rgba(62,207,142,0.12); }
+  .grade-mid { color: var(--accent2); background: rgba(247,201,72,0.12); }
+  .grade-low { color: var(--accent4); background: rgba(239,87,119,0.12); }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-value {
+    font-size: 26px;
+    font-weight: 900;
+    font-family: 'Tajawal', sans-serif;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 700px) {
+    .charts-grid { grid-template-columns: 1fr; }
+    body { padding: 14px; }
+  }
+
+  .chart-wrapper {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+
+  .chart-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .empty-row td {
+    color: var(--muted);
+    padding: 28px;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  .action-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .rank-badge {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">
+    <h1>📊 لوحة رصد درجات الطالبات</h1>
+    <p>تتبع وتحليل الأداء الأكاديمي — الفصل الدراسي الثاني</p>
+  </div>
+  <span class="badge" id="student-count">0 طالبة</span>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid" id="stats-grid">
+  <div class="stat-card">
+    <div class="stat-value" style="color: var(--accent)" id="s-math">—</div>
+    <div class="stat-label">متوسط الرياضيات</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" style="color: var(--accent2)" id="s-arabic">—</div>
+    <div class="stat-label">متوسط لغتي</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" style="color: var(--accent3)" id="s-sci">—</div>
+    <div class="stat-label">متوسط العلوم</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" style="color: var(--accent4)" id="s-total">—</div>
+    <div class="stat-label">متوسط المجموع</div>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title"><span class="dot"></span> جدول الدرجات</div>
+    <div class="action-bar">
+      <button class="btn btn-primary" onclick="addRow()">＋ إضافة طالبة</button>
+      <button class="btn btn-warning" onclick="exportCSV()">⬇ تصدير CSV</button>
+      <button class="btn btn-danger" onclick="clearAll()">🗑 مسح الكل</button>
+    </div>
+  </div>
+
+  <div style="overflow-x:auto;">
+    <table id="grades-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>اسم الطالبة</th>
+          <th>الرياضيات <span style="color:var(--accent);font-size:11px">/ 8</span></th>
+          <th>لغتي <span style="color:var(--accent2);font-size:11px">/ 13</span></th>
+          <th>العلوم <span style="color:var(--accent3);font-size:11px">/ 9</span></th>
+          <th>المجموع <span style="color:var(--accent4);font-size:11px">/ 30</span></th>
+          <th>حذف</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="charts-grid">
+  <div class="chart-wrapper">
+    <div class="chart-title">📈 متوسط الدرجات لكل مادة</div>
+    <div id="bar-chart" style="width:100%; height:220px;"></div>
+  </div>
+  <div class="chart-wrapper">
+    <div class="chart-title">🥧 توزيع الطالبات حسب المستوى</div>
+    <div id="pie-chart" style="width:100%; height:220px;"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.12.7/Recharts.min.js"></script>
+
+<script>
+let rows = [];
+let nextId = 1;
+
+const MAXES = { math: 8, arabic: 13, sci: 9 };
+
+function calcTotal(r) {
+  const m = parseFloat(r.math) || 0;
+  const a = parseFloat(r.arabic) || 0;
+  const s = parseFloat(r.sci) || 0;
+  if (!r.math && !r.arabic && !r.sci) return null;
+  return m + a + s;
+}
+
+function getGradeClass(total) {
+  if (total === null) return '';
+  const pct = total / 30;
+  if (pct >= 0.75) return 'grade-high';
+  if (pct >= 0.5) return 'grade-mid';
+  return 'grade-low';
+}
+
+function clamp(val, max) {
+  let n = parseFloat(val);
+  if (isNaN(n)) return val;
+  if (n < 0) n = 0;
+  if (n > max) n = max;
+  return n;
+}
+
+function addRow(data = {}) {
+  rows.push({ id: nextId++, name: data.name || '', math: data.math || '', arabic: data.arabic || '', sci: data.sci || '' });
+  render();
+}
+
+function deleteRow(id) {
+  rows = rows.filter(r => r.id !== id);
+  render();
+}
+
+function updateField(id, field, value) {
+  const row = rows.find(r => r.id === id);
+  if (!row) return;
+  if (field !== 'name') {
+    value = clamp(value, MAXES[field]);
+  }
+  row[field] = value;
+  render();
+}
+
+function clearAll() {
+  if (rows.length === 0) return;
+  if (confirm('هل أنت متأكد من مسح جميع البيانات؟')) {
+    rows = [];
+    render();
+  }
+}
+
+function exportCSV() {
+  if (rows.length === 0) return alert('لا توجد بيانات للتصدير');
+  let csv = 'اسم الطالبة,الرياضيات,لغتي,العلوم,المجموع\n';
+  rows.forEach(r => {
+    const t = calcTotal(r);
+    csv += `"${r.name}",${r.math},${r.arabic},${r.sci},${t ?? ''}\n`;
+  });
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'درجات_الطالبات.csv';
+  a.click();
+}
+
+function renderTable() {
+  const tbody = document.getElementById('table-body');
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="7">لا توجد بيانات — اضغط "إضافة طالبة" للبدء</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map((r, i) => {
+    const total = calcTotal(r);
+    const gc = getGradeClass(total);
+    return `
+    <tr>
+      <td><span class="rank-badge">${i + 1}</span></td>
+      <td>
+        <input type="text" placeholder="اسم الطالبة" value="${r.name}"
+          oninput="updateField(${r.id},'name',this.value)" style="min-width:130px"/>
+      </td>
+      <td>
+        <input type="number" min="0" max="8" step="0.5" placeholder="—" value="${r.math}"
+          oninput="updateField(${r.id},'math',this.value)" style="width:70px"/>
+      </td>
+      <td>
+        <input type="number" min="0" max="13" step="0.5" placeholder="—" value="${r.arabic}"
+          oninput="updateField(${r.id},'arabic',this.value)" style="width:70px"/>
+      </td>
+      <td>
+        <input type="number" min="0" max="9" step="0.5" placeholder="—" value="${r.sci}"
+          oninput="updateField(${r.id},'sci',this.value)" style="width:70px"/>
+      </td>
+      <td>
+        <span class="total-cell ${gc}">${total !== null ? total.toFixed(1) : '—'}</span>
+      </td>
+      <td>
+        <button class="btn btn-danger" style="padding:6px 10px;font-size:12px" onclick="deleteRow(${r.id})">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderStats() {
+  const valid = rows.filter(r => r.math !== '' || r.arabic !== '' || r.sci !== '');
+  const n = valid.length;
+
+  document.getElementById('student-count').textContent = `${rows.length} طالبة`;
+
+  if (n === 0) {
+    ['s-math','s-arabic','s-sci','s-total'].forEach(id => document.getElementById(id).textContent = '—');
+    return;
+  }
+
+  const avg = (field) => (valid.reduce((s, r) => s + (parseFloat(r[field]) || 0), 0) / n).toFixed(1);
+  const totals = valid.map(r => calcTotal(r)).filter(t => t !== null);
+
+  document.getElementById('s-math').textContent = avg('math');
+  document.getElementById('s-arabic').textContent = avg('arabic');
+  document.getElementById('s-sci').textContent = avg('sci');
+  document.getElementById('s-total').textContent = totals.length ? (totals.reduce((a,b)=>a+b,0)/totals.length).toFixed(1) : '—';
+}
+
+function renderCharts() {
+  const { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } = Recharts;
+
+  const valid = rows.filter(r => r.math !== '' || r.arabic !== '' || r.sci !== '');
+  const n = valid.length;
+
+  // Bar Chart
+  const barData = n > 0 ? [
+    { name: 'الرياضيات', value: parseFloat((valid.reduce((s,r)=>s+(parseFloat(r.math)||0),0)/n).toFixed(1)), max: 8, fill: '#6c63ff' },
+    { name: 'لغتي', value: parseFloat((valid.reduce((s,r)=>s+(parseFloat(r.arabic)||0),0)/n).toFixed(1)), max: 13, fill: '#f7c948' },
+    { name: 'العلوم', value: parseFloat((valid.reduce((s,r)=>s+(parseFloat(r.sci)||0),0)/n).toFixed(1)), max: 9, fill: '#3ecf8e' },
+  ] : [
+    { name: 'الرياضيات', value: 0, fill: '#6c63ff' },
+    { name: 'لغتي', value: 0, fill: '#f7c948' },
+    { name: 'العلوم', value: 0, fill: '#3ecf8e' },
+  ];
+
+  // Pie Chart
+  const totals = valid.map(r => calcTotal(r)).filter(t => t !== null);
+  let pieData;
+  if (totals.length === 0) {
+    pieData = [{ name: 'لا توجد بيانات', value: 1 }];
+  } else {
+    const high = totals.filter(t => t / 30 >= 0.75).length;
+    const mid = totals.filter(t => t / 30 >= 0.5 && t / 30 < 0.75).length;
+    const low = totals.filter(t => t / 30 < 0.5).length;
+    pieData = [];
+    if (high) pieData.push({ name: 'ممتاز (≥75%)', value: high });
+    if (mid) pieData.push({ name: 'متوسط (50-74%)', value: mid });
+    if (low) pieData.push({ name: 'ضعيف (<50%)', value: low });
+    if (!pieData.length) pieData = [{ name: 'لا توجد بيانات', value: 1 }];
+  }
+
+  const PIE_COLORS = ['#3ecf8e', '#f7c948', '#ef5777', '#6c63ff'];
+
+  const tooltipStyle = {
+    backgroundColor: '#22263a',
+    border: '1px solid #2e3250',
+    borderRadius: '8px',
+    fontFamily: 'Cairo',
+    color: '#e8eaf6',
+    fontSize: '13px',
+    direction: 'rtl'
+  };
+
+  // Render Bar
+  ReactDOM.render(
+    React.createElement(ResponsiveContainer, { width: '100%', height: 200 },
+      React.createElement(BarChart, { data: barData, margin: { top: 5, right: 10, left: -20, bottom: 5 } },
+        React.createElement(XAxis, { dataKey: 'name', tick: { fill: '#8892b0', fontFamily: 'Cairo', fontSize: 12 }, axisLine: false, tickLine: false }),
+        React.createElement(YAxis, { tick: { fill: '#8892b0', fontSize: 11 }, axisLine: false, tickLine: false }),
+        React.createElement(Tooltip, { contentStyle: tooltipStyle, cursor: { fill: 'rgba(108,99,255,0.1)' } }),
+        React.createElement(Bar, { dataKey: 'value', radius: [6,6,0,0], maxBarSize: 60,
+          fill: '#6c63ff',
+          label: { position: 'top', fill: '#e8eaf6', fontSize: 12, fontFamily: 'Cairo' },
+          isAnimationActive: true,
+          cell: barData.map((d, i) => React.createElement(Recharts.Cell, { key: i, fill: d.fill }))
+        })
+      )
+    ),
+    document.getElementById('bar-chart')
+  );
+
+  // Render Pie
+  ReactDOM.render(
+    React.createElement(ResponsiveContainer, { width: '100%', height: 200 },
+      React.createElement(PieChart, {},
+        React.createElement(Pie, {
+          data: pieData,
+          cx: '50%', cy: '45%',
+          innerRadius: 45, outerRadius: 70,
+          paddingAngle: 4,
+          dataKey: 'value',
+          isAnimationActive: true,
+        },
+          ...pieData.map((entry, i) =>
+            React.createElement(Recharts.Cell, { key: i, fill: PIE_COLORS[i % PIE_COLORS.length] })
+          )
+        ),
+        React.createElement(Tooltip, { contentStyle: tooltipStyle }),
+        React.createElement(Legend, {
+          wrapperStyle: { fontFamily: 'Cairo', fontSize: '12px', color: '#8892b0', direction: 'rtl' },
+          iconType: 'circle', iconSize: 8
+        })
+      )
+    ),
+    document.getElementById('pie-chart')
+  );
+}
+
+function render() {
+  renderTable();
+  renderStats();
+  renderCharts();
+}
+
+// Seed data
+[
+  { name: 'سارة العتيبي', math: '7', arabic: '11', sci: '8' },
+  { name: 'نورة الغامدي', math: '5', arabic: '9', sci: '6' },
+  { name: 'ريم الزهراني', math: '8', arabic: '13', sci: '9' },
+  { name: 'لمى القحطاني', math: '4', arabic: '7', sci: '5' },
+].forEach(d => addRow(d));
+</script>
+</body>
+</html>
